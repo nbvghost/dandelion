@@ -3,6 +3,15 @@ package controller
 import (
 	"errors"
 	"fmt"
+	"io"
+	"log"
+	"mime/multipart"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"path/filepath"
+	"strings"
+
 	"github.com/nbvghost/dandelion/config"
 	"github.com/nbvghost/dandelion/constrain"
 	"github.com/nbvghost/dandelion/domain/oss"
@@ -12,14 +21,6 @@ import (
 	"github.com/nbvghost/dandelion/library/dao"
 	"github.com/nbvghost/dandelion/library/db"
 	"github.com/nbvghost/dandelion/library/result"
-	"io"
-	"log"
-	"mime/multipart"
-	"net/http"
-	"net/http/httputil"
-	"net/url"
-	"path/filepath"
-	"strings"
 )
 
 type OSSUpload struct {
@@ -28,10 +29,11 @@ type OSSUpload struct {
 		Path string `form:"path"`
 	} `method:"Get"`
 	Post struct {
-		Direct   bool           `form:"Direct"`
-		TargetID dao.PrimaryKey `form:"TargetID"`
-		Target   string         `form:"Target"`
-		Title    string         `form:"Title"`
+		Direct    bool           `form:"Direct"`
+		TargetID  dao.PrimaryKey `form:"TargetID"`
+		GroupName string         `form:"GroupName"`
+		Target    string         `form:"Target"`
+		Title     string         `form:"Title"`
 	} `method:"Post"`
 }
 
@@ -55,18 +57,19 @@ func (m *OSSUpload) HandlePost(context constrain.IContext) (constrain.IResult, e
 		media := dao.GetBy(db.GetDB(context), &model.Media{}, map[string]any{"OID": m.Admin.OID, "TargetID": m.Post.TargetID, "Target": m.Post.Target, "SHA256": uploadFile.Data.SHA256}).(*model.Media)
 		if media.IsZero() {
 			media = &model.Media{
-				OID:      m.Admin.OID,
-				TargetID: m.Post.TargetID,
-				Target:   model.MediaTarget(m.Post.Target),
-				SHA256:   uploadFile.Data.SHA256,
-				Title:    m.Post.Title,
-				Src:      uploadFile.Data.Path,
-				Size:     uploadFile.Data.Size,
-				Width:    uploadFile.Data.Width,
-				Height:   uploadFile.Data.Height,
-				FileName: uploadFile.Data.Filename,
-				Format:   uploadFile.Data.Format,
-				Tags:     []string{},
+				OID:       m.Admin.OID,
+				TargetID:  m.Post.TargetID,
+				GroupName: m.Post.GroupName,
+				Target:    model.MediaTarget(m.Post.Target),
+				SHA256:    uploadFile.Data.SHA256,
+				Title:     m.Post.Title,
+				Src:       uploadFile.Data.Path,
+				Size:      uploadFile.Data.Size,
+				Width:     uploadFile.Data.Width,
+				Height:    uploadFile.Data.Height,
+				FileName:  uploadFile.Data.Filename,
+				Format:    uploadFile.Data.Format,
+				Tags:      []string{},
 			}
 			err = dao.Create(db.GetDB(context), media)
 			if err != nil {
