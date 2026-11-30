@@ -24,8 +24,7 @@ type OrdersGoodsRemark struct {
 }
 
 func (m *OrdersGoodsRemark) Handle(ctx constrain.IContext) (constrain.IResult, error) {
-	//TODO implement me
-	panic("implement me")
+	return nil, nil
 }
 
 func (m *OrdersGoodsRemark) HandlePost(ctx constrain.IContext) (constrain.IResult, error) {
