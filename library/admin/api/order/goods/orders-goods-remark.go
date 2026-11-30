@@ -11,41 +11,42 @@ import (
 	"github.com/nbvghost/dandelion/library/result"
 )
 
-type OrdersGoodsError struct {
+type OrdersGoodsRemark struct {
 	SessionMappingData *entity.SessionMappingData `mapping:""`
 	Post               struct {
-		ID    dao.PrimaryKey
-		Error string
+		ID          dao.PrimaryKey
+		Remark      string
+		RemarkColor string
 	} `method:"post"`
 	Del struct {
 		ID dao.PrimaryKey `form:"ID"`
 	} `method:"Delete"`
 }
 
-func (m *OrdersGoodsError) Handle(ctx constrain.IContext) (constrain.IResult, error) {
+func (m *OrdersGoodsRemark) Handle(ctx constrain.IContext) (constrain.IResult, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (m *OrdersGoodsError) HandlePost(ctx constrain.IContext) (constrain.IResult, error) {
+func (m *OrdersGoodsRemark) HandlePost(ctx constrain.IContext) (constrain.IResult, error) {
 	var order model.OrdersGoods
 	db.GetDB(ctx).Model(&model.OrdersGoods{}).Where(`"OID"=? and "ID"=?`, m.SessionMappingData.OID, m.Post.ID).Find(&order)
 	if order.IsZero() {
 		return nil, errors.New("找不到数据")
 	}
-	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Remark": m.Post.Error})
+	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Remark": m.Post.Remark, "RemarkColor": m.Post.RemarkColor})
 	if err != nil {
 		return nil, err
 	}
 	return result.NewSuccess("添加成功"), nil
 }
-func (m *OrdersGoodsError) HandleDelete(ctx constrain.IContext) (constrain.IResult, error) {
+func (m *OrdersGoodsRemark) HandleDelete(ctx constrain.IContext) (constrain.IResult, error) {
 	var order model.OrdersGoods
 	db.GetDB(ctx).Model(&model.OrdersGoods{}).Where(`"OID"=? and "ID"=?`, m.SessionMappingData.OID, m.Del.ID).Find(&order)
 	if order.IsZero() {
 		return nil, errors.New("找不到数据")
 	}
-	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Remark": ""})
+	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Remark": "", "RemarkColor": ""})
 	if err != nil {
 		return nil, err
 	}
