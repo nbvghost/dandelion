@@ -74,7 +74,7 @@ func (m OrdersService) FindShoppingCartListDetails(ctx context.Context, oid dao.
 		shoppingCartList = append(shoppingCartList, item)
 		orderGoods, err := m.createOrdersGoods(ctx, item.GoodsID, item.SpecificationID, item.Quantity)
 		if err != nil {
-			orderGoodsList = append(orderGoodsList, &model.OrdersGoods{Error: err.Error()})
+			orderGoodsList = append(orderGoodsList, &model.OrdersGoods{Remark: err.Error()})
 		} else {
 			orderGoodsList = append(orderGoodsList, orderGoods)
 		}
@@ -1205,7 +1205,7 @@ func (m OrdersService) analyseOne(ctx context.Context, OID dao.PrimaryKey, addre
 			continue
 		}*/
 
-		if len(item.Error) > 0 {
+		if len(item.Remark) > 0 {
 			oggs = append(oggs, item)
 			continue
 		}

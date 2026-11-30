@@ -33,7 +33,7 @@ func (m *OrdersGoodsError) HandlePost(ctx constrain.IContext) (constrain.IResult
 	if order.IsZero() {
 		return nil, errors.New("找不到数据")
 	}
-	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Error": m.Post.Error})
+	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Remark": m.Post.Error})
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (m *OrdersGoodsError) HandleDelete(ctx constrain.IContext) (constrain.IResu
 	if order.IsZero() {
 		return nil, errors.New("找不到数据")
 	}
-	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Error": ""})
+	err := dao.UpdateByPrimaryKey(db.GetDB(ctx), &model.OrdersGoods{}, m.Post.ID, map[string]any{"Remark": ""})
 	if err != nil {
 		return nil, err
 	}

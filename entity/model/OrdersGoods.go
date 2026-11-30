@@ -71,7 +71,8 @@ type OrdersGoods struct {
 	SellPrice          decimal.Decimal                 `gorm:"column:SellPrice;type:numeric(24,6)"`        //单价-销售价
 	Currency           Currency                        `gorm:"column:Currency"`                            //销售价-货币
 	TotalBrokerage     decimal.Decimal                 `gorm:"column:TotalBrokerage;type:numeric(24,6)"`   //总佣金
-	Error              string                          `gorm:"column:Error"`                               //
+	Remark             string                          `gorm:"column:Remark"`                              //备注信息，可填写说明、报错详情
+	RemarkColor        string                          `gorm:"column:RemarkColor"`                         //E53935
 	Image              string                          `gorm:"column:Image"`                               //Deprecated:当前规格的图片，如果规格没有图片，使用产品主图的第一张
 	TotalCostPrice     decimal.Decimal                 `gorm:"column:TotalCostPrice;type:numeric(24,6)"`   //总价-原价
 	TotalSellPrice     decimal.Decimal                 `gorm:"column:TotalSellPrice;type:numeric(24,6)"`   //总价-销售价
@@ -103,10 +104,10 @@ func (m *OrdersGoods) GetTotalNetWeight() decimal.Decimal {
 	}
 */
 func (m *OrdersGoods) AddError(err string) {
-	if strings.EqualFold(m.Error, "") {
-		m.Error = err
+	if strings.EqualFold(m.Remark, "") {
+		m.Remark = err
 	} else {
-		m.Error = m.Error + "|" + err
+		m.Remark = m.Remark + "|" + err
 	}
 }
 func (OrdersGoods) TableName() string {

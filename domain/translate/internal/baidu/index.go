@@ -67,7 +67,7 @@ func (m *Index) translateBase(query string, from, to string) (*Result, error) {
 	}
 
 	if len(r.ErrorCode) > 0 {
-		return nil, fmt.Errorf(r.ErrorMsg)
+		return nil, fmt.Errorf("%s", r.ErrorMsg)
 	}
 
 	return &r, nil
