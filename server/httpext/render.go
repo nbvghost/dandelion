@@ -35,21 +35,19 @@ func (v *DefaultViewRender) Render(context constrain.IContext, request *http.Req
 		if dir == "/" {
 			fileByte, err = os.ReadFile(fmt.Sprintf("%s/%s.html", v.ViewDir, viewName))
 			if err != nil {
-				if err!=nil{
-					errs =append(errs,err)
-				}
+				errs = append(errs, err)
 				fileByte = []byte(err.Error())
 				err = nil
 			}
 		} else {
 			fileByte, err = os.ReadFile(fmt.Sprintf("%s%s%s.html", v.ViewDir, dir, viewName))
-			if err!=nil{
-				errs =append(errs,err)
+			if err != nil {
+				errs = append(errs, err)
 			}
 			if err != nil {
 				fileByte, err = os.ReadFile(fmt.Sprintf("%s/404.html", v.ViewDir))
-				if err!=nil{
-					errs =append(errs,err)
+				if err != nil {
+					errs = append(errs, err)
 				}
 			}
 		}
@@ -58,16 +56,16 @@ func (v *DefaultViewRender) Render(context constrain.IContext, request *http.Req
 		ext := filepath.Ext(path)
 		if len(ext) > 0 {
 			fileByte, err = os.ReadFile(fmt.Sprintf("%s/%s", v.ViewDir, path))
-			if err!=nil{
-				errs =append(errs,err)
+			if err != nil {
+				errs = append(errs, err)
 			}
 		} else {
 			fileByte, err = os.ReadFile(fmt.Sprintf("%s/%s.html", v.ViewDir, path))
 			if err != nil {
-				errs =append(errs,err)
+				errs = append(errs, err)
 				fileByte, err = os.ReadFile(fmt.Sprintf("%s/%s.html", v.ViewDir, "index"))
-				if err!=nil{
-					errs =append(errs,err)
+				if err != nil {
+					errs = append(errs, err)
 				}
 			}
 		}

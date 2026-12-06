@@ -3,7 +3,6 @@ package httpext
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -11,7 +10,6 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin/binding"
 	"github.com/gorilla/mux"
@@ -23,10 +21,8 @@ import (
 	"github.com/nbvghost/dandelion/library/environments"
 	"github.com/nbvghost/dandelion/library/result"
 	"github.com/nbvghost/dandelion/library/util"
-	"github.com/nbvghost/dandelion/server/redis"
 	"github.com/nbvghost/dandelion/server/route"
 	"github.com/nbvghost/tool"
-	"github.com/nbvghost/tool/encryption"
 	"github.com/pkg/errors"
 	"go.uber.org/zap"
 )
@@ -34,11 +30,6 @@ import (
 type httpMiddleware struct {
 	serverName  string
 	serviceList []constrain.IService
-
-	//session      Session
-	//isApi        bool
-	//pathTemplate string
-	//customizeViewRender constrain.IViewRender
 }
 
 func (m *httpMiddleware) filterFlags(content string) string {
@@ -50,11 +41,8 @@ func (m *httpMiddleware) filterFlags(content string) string {
 	return content
 }
 func (m *httpMiddleware) bindData(apiHandler any, ctx constrain.IContext, contextValue *contexext.ContextValue) error {
-
 	var err error
-
 	contentType := m.filterFlags(contextValue.Request.Header.Get("Content-Type"))
-
 	body, err := io.ReadAll(contextValue.Request.Body)
 	if err != nil {
 		return err
@@ -79,7 +67,7 @@ func (m *httpMiddleware) bindData(apiHandler any, ctx constrain.IContext, contex
 		//t := reflect.TypeOf(apiHandler).Elem()
 		num := apiHandlerTypeElem.NumField()
 		fieldIndex := -1
-		for i := 0; i < num; i++ {
+		for i := range num {
 			method := apiHandlerTypeElem.Field(i).Tag.Get("method")
 			if strings.EqualFold(method, contextValue.Request.Method) {
 				fieldIndex = i
@@ -95,12 +83,12 @@ func (m *httpMiddleware) bindData(apiHandler any, ctx constrain.IContext, contex
 			methodStruct = v.Elem()
 		}
 		vvNum := methodStruct.NumField()
-		for i := 0; i < vvNum; i++ {
+		for i := range vvNum {
 			_, ok := methodStruct.Type().Field(i).Tag.Lookup("body")
 			if ok {
 				hasBodyField = true
 				bodyValue = methodStruct.Field(i)
-				if bodyValue.Kind() == reflect.Ptr {
+				if bodyValue.Kind() == reflect.Pointer {
 					//bodyValue = bodyValue.Elem()
 				}
 				break
@@ -150,48 +138,6 @@ func (m *httpMiddleware) bindData(apiHandler any, ctx constrain.IContext, contex
 	return nil
 }
 
-func (m *httpMiddleware) getSession(parentCtx context.Context, redisClient constrain.IRedis, token string) (Session, error) {
-	var se Session
-	se.Token = token
-	var sessionText string
-	sessionText, _ = redisClient.GetEx(parentCtx, redis.NewTokenKey(token), time.Minute*30)
-	if sessionText != "" {
-		if err := json.Unmarshal([]byte(sessionText), &se); err != nil {
-			return se, err
-		}
-	}
-	return se, nil
-}
-func (m *httpMiddleware) getToken(w http.ResponseWriter, r *http.Request) string {
-	var err error
-	var cookie *http.Cookie
-	var token string
-
-	cookie, err = r.Cookie("token")
-	if err != nil || strings.EqualFold(cookie.Value, "") {
-		token = r.Header.Get("X-Token")
-		if len(token) == 0 {
-			token = encryption.CipherEncrypter(encryption.NewSecretKey(fmt.Sprintf("%d", time.Now().UnixNano())), fmt.Sprintf("%s", time.Now().Format("2006-01-02 15:04:05")))
-			/*if environments.Release() {
-				http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 23), SameSite: http.SameSiteNoneMode, Secure: true})
-			} else {
-				http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 23), SameSite: http.SameSiteNoneMode})
-			}*/
-			//http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 23), SameSite: http.SameSiteNoneMode, Secure: true})
-			if environments.Release() {
-				http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 24 * 15)})
-			} else {
-				//http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 24 * 15), Secure: false, SameSite: http.SameSiteNoneMode})
-				http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 24 * 15)})
-			}
-			//http.SetCookie(w, &http.Cookie{Name: "token", Value: token, Path: "/", Expires: time.Now().Add(time.Hour * 24)})
-		}
-	} else {
-		token = cookie.Value
-	}
-	return token
-}
-
 func (m *httpMiddleware) CreateContext(etcdClient constrain.IEtcd, redisClient constrain.IRedis, router constrain.IRoute, w http.ResponseWriter, r *http.Request) constrain.IContext {
 	var lang string
 	domainPrefix, domainName := util.ParseDomain(r.Host)
@@ -228,9 +174,9 @@ func (m *httpMiddleware) CreateContext(etcdClient constrain.IEtcd, redisClient c
 	//logger = logger.Named("HttpContext").With(zap.String("TraceID", TraceID)).With(zap.String("DomainName", domainName))
 	//defer logger.Sync()
 
-	token := m.getToken(w, r)
+	token := SetSessionToken(w, r)
 	var session Session
-	session, err = m.getSession(parentCtx, redisClient, token)
+	session, err = ReadSession(parentCtx, redisClient, token)
 	if err != nil {
 		appLogger.Error("getSession", zap.Error(err))
 	}
@@ -278,8 +224,6 @@ func (m *httpMiddleware) Handle(ctx constrain.IContext, router constrain.IRoute,
 			return err
 		}
 	}
-
-	ctxValue.Response.Header().Set("Code", "0")
 
 	var apiHandler any
 	var routeInfo constrain.IRouteInfo

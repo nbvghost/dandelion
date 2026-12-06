@@ -3,7 +3,6 @@ package httpext
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
 	"net"
@@ -33,7 +32,7 @@ type Session struct {
 	Token string
 }
 
-type httpServer struct {
+type HttpServer struct {
 	//serverDesc          *serverDesc
 	engine             *mux.Router
 	route              constrain.IRoute
@@ -50,25 +49,11 @@ type httpServer struct {
 	serviceList        []constrain.IService
 }
 
-func (m *httpServer) ApiErrorHandle(result constrain.IResultError) {
+func (m *HttpServer) ApiErrorHandle(result constrain.IResultError) {
 	m.errorHandleResult = result
 }
 
-/*
-	func (m *httpServer) Use(middleware constrain.IMiddleware) {
-		m.middlewares = append(m.middlewares, middleware)
-	}
-*/
-func (m *httpServer) Listen(microServerConfig *config.MicroServerConfig, callbacks ...func() error) error {
-	/*if err := microServerConfig.Register(); err != nil {
-		return err
-	}
-	defer func() {
-		err := microServerConfig.UnRegister()
-		if err != nil {
-			log.Fatalln(err)
-		}
-	}()*/
+func (m *HttpServer) Listen(microServerConfig *config.MicroServerConfig, callbacks ...func() error) error {
 	m.defaultMiddleware.serverName = microServerConfig.MicroServer.Name
 	if environments.EtcdAble() && m.etcdClient != nil {
 		var err error
@@ -80,7 +65,7 @@ func (m *httpServer) Listen(microServerConfig *config.MicroServerConfig, callbac
 		log.Println("没有启用ETCD或ETCD实例是空的")
 	}
 
-	listenAddr := fmt.Sprintf("%s:%d", microServerConfig.IP, microServerConfig.Port)
+	listenAddr := net.JoinHostPort(microServerConfig.IP, fmt.Sprintf("%d", microServerConfig.Port))
 	log.Printf("HttpServer Listen:%s", listenAddr)
 	srv := &http.Server{
 		Handler:      m.engine,
@@ -142,33 +127,19 @@ func (m *httpServer) Listen(microServerConfig *config.MicroServerConfig, callbac
 }
 
 type Option interface {
-	apply(server *httpServer)
+	apply(server *HttpServer)
 }
-
-/*type serverDesc struct {
-	serverName string
-	ip         string
-	port       int
-}
-
-func (s *serverDesc) apply(server *httpServer) {
-	server.serverDesc = s
-}*/
-
-/*func WithServerDesc(serverName string, ip string, port int) Option {
-	return &serverDesc{serverName: serverName, ip: ip, port: port}
-}*/
 
 type ErrorHandler func(ctx constrain.IContext, customizeViewRender constrain.IAfterViewRender, w http.ResponseWriter, r *http.Request, err error)
 
 type emptyOption struct {
-	applyFunc func(server *httpServer)
+	applyFunc func(server *HttpServer)
 }
 
-func newOption(apply func(server *httpServer)) *emptyOption {
+func newOption(apply func(server *HttpServer)) *emptyOption {
 	return &emptyOption{applyFunc: apply}
 }
-func (e *emptyOption) apply(server *httpServer) {
+func (e *emptyOption) apply(server *HttpServer) {
 	e.applyFunc(server)
 }
 
@@ -186,33 +157,32 @@ func (e *emptyOption) apply(server *httpServer) {
 	}
 */
 func WithErrorHandlerOption(errorHandler ErrorHandler) Option {
-	return newOption(func(server *httpServer) {
+	return newOption(func(server *HttpServer) {
 		server.errorHandler = errorHandler
 	})
 }
 func WithBeforeViewRenderOption(beforeViewRender constrain.IBeforeViewRender) Option {
-	return newOption(func(server *httpServer) {
+	return newOption(func(server *HttpServer) {
 		server.beforeViewRender = beforeViewRender
 	})
 }
 func WithViewRenderOption(customizeViewRender constrain.IAfterViewRender) Option {
-	return newOption(func(server *httpServer) {
+	return newOption(func(server *HttpServer) {
 		server.viewRender = customizeViewRender
 	})
 }
 func WithService(service constrain.IService) Option {
-	return newOption(func(server *httpServer) {
+	return newOption(func(server *HttpServer) {
 		server.serviceList = append(server.serviceList, service)
 	})
 }
 func WithNotFoundViewRenderOption(customizeViewRender constrain.IAfterViewRender) Option {
-	return newOption(func(server *httpServer) {
+	return newOption(func(server *HttpServer) {
 		server.notFoundViewRender = customizeViewRender
 	})
 }
 
-func (m *httpServer) handlerFunc(beforeViewRender constrain.IBeforeViewRender, viewRender constrain.IAfterViewRender, response http.ResponseWriter, request *http.Request) (next bool, ctxValue *contexext.ContextValue) {
-
+func (m *HttpServer) handlerFunc(beforeViewRender constrain.IBeforeViewRender, viewRender constrain.IAfterViewRender, response http.ResponseWriter, request *http.Request) (next bool, ctxValue *contexext.ContextValue) {
 	var ctx constrain.IContext
 	ctxValue = contexext.FromContext(request.Context())
 	if ctxValue != nil {
@@ -257,8 +227,8 @@ func (m *httpServer) handlerFunc(beforeViewRender constrain.IBeforeViewRender, v
 	return true, ctxValue
 }
 
-func NewHttpServer(etcdClient constrain.IEtcd, redisClient constrain.IRedis, engine *mux.Router, router *mux.Router, mRoute constrain.IRoute, ops ...Option) *httpServer {
-	s := &httpServer{router: router, etcdClient: etcdClient, redisClient: redisClient, route: mRoute, engine: engine, defaultMiddleware: &httpMiddleware{}}
+func NewHttpServer(etcdClient constrain.IEtcd, redisClient constrain.IRedis, engine *mux.Router, router *mux.Router, mRoute constrain.IRoute, ops ...Option) *HttpServer {
+	s := &HttpServer{router: router, etcdClient: etcdClient, redisClient: redisClient, route: mRoute, engine: engine, defaultMiddleware: &httpMiddleware{}}
 
 	engine.HandleFunc("/debug/pprof/*any", func(writer http.ResponseWriter, request *http.Request) {
 		http.DefaultServeMux.ServeHTTP(writer, request)
@@ -267,17 +237,13 @@ func NewHttpServer(etcdClient constrain.IEtcd, redisClient constrain.IRedis, eng
 	s.errorHandler = func(ctx constrain.IContext, customizeViewRender constrain.IAfterViewRender, w http.ResponseWriter, r *http.Request, err error) {
 		contextValue := contexext.FromContext(ctx)
 		if contextValue.IsApi {
-			var ar *result.ActionResult
-			if errors.As(err, &ar) {
-				w.Header().Set("Code", fmt.Sprintf("%d", ar.Code))
-			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			var e error
 			bytes, e := json.Marshal(result.NewError(err))
 			if e != nil {
 				log.Println(e)
 			}
-			w.Write(bytes)
+			_, _ = w.Write(bytes)
 		} else {
 			err = customizeViewRender.Render(ctx, r, w, route.NewViewResult("404", map[string]any{"Error": err.Error()}))
 			if err != nil {
@@ -302,56 +268,12 @@ func NewHttpServer(etcdClient constrain.IEtcd, redisClient constrain.IRedis, eng
 			_, _ = w.Write([]byte("ok"))
 		})
 		router.NotFoundHandler = http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-			/*if s.notFoundViewRender == nil {
-				if request.URL.Path == "/404" {
-					writer.WriteHeader(http.StatusNotFound)
-					t, _ := template.New("404").Parse("404")
-					err := t.Execute(writer, nil)
-					if err != nil {
-						log.Println(err)
-					}
-				} else {
-					http.Redirect(writer, request, "/404", http.StatusPermanentRedirect)
-				}
-			} else {
-				s.handlerFunc(s.beforeViewRender, s.notFoundViewRender, writer, request)
-			}*/
 			if s.notFoundViewRender == nil {
-				/*if request.URL.Path == "/404" {
-					writer.WriteHeader(http.StatusNotFound)
-					t, _ := template.New("404").Parse("404")
-					err := t.Execute(writer, nil)
-					if err != nil {
-						log.Println(err)
-					}
-				} else {
-					http.Redirect(writer, request, "/404", http.StatusPermanentRedirect)
-				}*/
 				s.handlerFunc(s.beforeViewRender, s.viewRender, writer, request)
 			} else {
 				s.handlerFunc(s.beforeViewRender, s.notFoundViewRender, writer, request)
 			}
-
 		})
-		//router.NotFoundHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
-		/*ctx := DefaultHttpMiddleware.CreateContext(s.redisClient, mRoute, w, r)
-		w.WriteHeader(http.StatusNotFound)
-		viewResult := route.NewViewResult("404", map[string]any{})
-		viewBaseValue := reflect.ValueOf(viewResult).Elem().FieldByName("ViewBase")
-		viewBase := viewBaseValue.Interface().(extends.ViewBase)
-		viewBaseValue.Set(reflect.ValueOf(viewBase))
-		if s.customizeViewRender != nil {
-			if err := s.customizeViewRender.Render(ctx, r, w, viewResult); err != nil {
-				ctx.Logger().Error("render", zap.Error(err))
-			}
-			return
-		}
-		vr := &viewRender{}
-		if err := vr.Render(ctx, r, w, viewResult); err != nil {
-			ctx.Logger().Error("render", zap.Error(err))
-		}*/
-		//})
 
 		s.router.Use(func(next http.Handler) http.Handler {
 			if s.route == nil {
