@@ -52,6 +52,8 @@ func (OrdersGoodsRefund) TableName() string {
 	return "OrdersGoodsRefund"
 }
 
+var OrdersGoodsStatusFlow = []OrdersGoodsStatus{OrdersGoodsStatusPending, OrdersGoodsStatusProduction, OrdersGoodsStatusComplete}
+
 type OrdersGoods struct {
 	dao.Entity
 	OID                dao.PrimaryKey                  `gorm:"column:OID"`
