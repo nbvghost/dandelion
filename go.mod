@@ -37,7 +37,7 @@ require (
 	golang.org/x/text v0.44.0
 	google.golang.org/grpc v1.85.0
 	gorm.io/driver/postgres v1.6.3
-	gorm.io/gorm v1.31.2
+	gorm.io/gorm v1.31.3-0.20260914162115-b3d3bf219f02
 )
 
 require (
