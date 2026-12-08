@@ -44,7 +44,7 @@ func Test_diff(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Diff(tt.args.from, tt.args.to, "Name", "A"); !reflect.DeepEqual(got, tt.want) {
+			if got := Diff(tt.args.from, tt.args.to, "Name", "A", "Entity", "LastLoginAt"); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("diff() = %v, want %v", got, tt.want)
 			}
 		})
