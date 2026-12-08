@@ -1,8 +1,6 @@
 package service
 
 import (
-	"context"
-
 	"github.com/nbvghost/dandelion/constrain"
 	"github.com/nbvghost/dandelion/entity/extends"
 	"github.com/nbvghost/dandelion/entity/model"
@@ -153,11 +151,11 @@ var Payment = struct {
 }
 
 var Network = struct {
-	SMS    network.SMS
-	Email  network.Email
-	NewSMS func(ctx context.Context, oid dao.PrimaryKey) *network.SMS
+	//SMS    network.SMS
+	Email network.Email
+	//NewSMS func(ctx context.Context, oid dao.PrimaryKey) *network.SMS
 }{
-	NewSMS: network.NewSMS,
+	//NewSMS: network.NewSMS,
 }
 
 func init() {

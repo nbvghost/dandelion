@@ -15,10 +15,7 @@ import (
 
 	"github.com/nbvghost/dandelion/constrain"
 	"github.com/nbvghost/dandelion/constrain/key"
-	"github.com/nbvghost/dandelion/library/contexext"
 	"github.com/nbvghost/dandelion/library/dao"
-	"github.com/nbvghost/dandelion/library/util"
-	"github.com/nbvghost/dandelion/service/internal/network"
 	"github.com/pkg/errors"
 
 	"github.com/nbvghost/dandelion/library/result"
@@ -48,7 +45,8 @@ func (s Service) PhoneVerifyCode(ctx constrain.IContext, phone string, code stri
 	return true, nil
 }
 func (s Service) SendPhoneVerifyCode(ctx constrain.IContext, oid dao.PrimaryKey, phone string) error {
-	contextValue := contexext.FromContext(ctx)
+	panic(errors.New("没有实现"))
+	/*contextValue := contexext.FromContext(ctx)
 
 	desi := []string{"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"}
 
@@ -81,7 +79,7 @@ func (s Service) SendPhoneVerifyCode(ctx constrain.IContext, oid dao.PrimaryKey,
 	_, err = ctx.Redis().Incr(ctx, key.NewRedisVerifyPhoneIPKey(ip))
 	if err != nil {
 		return err
-	}
+	}*/
 	return nil
 }
 func specialUrlEncode(value string) string {

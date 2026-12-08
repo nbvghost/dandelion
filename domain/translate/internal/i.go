@@ -8,7 +8,6 @@ import (
 	"log"
 	"time"
 
-	"github.com/nbvghost/dandelion/domain/translate/internal/aliyun"
 	"github.com/nbvghost/dandelion/entity/model"
 	"github.com/nbvghost/dandelion/library/dao"
 	"github.com/nbvghost/dandelion/library/db"
@@ -112,7 +111,7 @@ func (m *FakeTranslate) Translate(query []string, from, to string) (map[int]stri
 
 var translatorConfig = map[string]Translate{
 	//"TranslateBaidu":      baidu.New(),
-	"TranslateAliyun": aliyun.New(),
+	//"TranslateAliyun": aliyun.New(),
 	//"TranslateVolcengine": volcengine.New(),
 	//{K: "Libre", MaxFreeWordCount: 2000000 - 100, T: libre.New()},
 }
