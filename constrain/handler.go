@@ -3,7 +3,7 @@ package constrain
 import (
 	"google.golang.org/grpc/status"
 
-	"github.com/golang/protobuf/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type IHandlerPost interface {

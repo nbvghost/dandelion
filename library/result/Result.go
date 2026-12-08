@@ -10,9 +10,9 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/golang/protobuf/proto"
 	"github.com/nbvghost/dandelion/constrain"
 	"github.com/nbvghost/dandelion/library/contexext"
+	"google.golang.org/protobuf/proto"
 )
 
 const MIME_APPLICATION_JSON byte = 1
