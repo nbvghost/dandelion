@@ -56,6 +56,9 @@ func (m *List) HandlePost(ctx constrain.IContext) (constrain.IResult, error) {
 	if m.Post.Query.LocationID > 0 {
 		orm.Where(`EXISTS (SELECT 1 FROM "AssetCode" ac WHERE ac."GoodsID" = "Goods"."ID" AND ac."LocationID" = ?)`, m.Post.Query.LocationID)
 	}
+	if len(m.Post.Query.Code) > 0 {
+		orm.Where(`EXISTS (SELECT 1 FROM "AssetCode" ac WHERE ac."GoodsID" = "Goods"."ID" AND ac."Code" = ?)`, m.Post.Query.Code)
+	}
 
 	keyword := strings.TrimSpace(m.Post.Query.Keyword)
 	if len(keyword) > 0 {

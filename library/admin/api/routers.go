@@ -21,6 +21,7 @@ import (
 	"github.com/nbvghost/dandelion/library/admin/api/express/template"
 	"github.com/nbvghost/dandelion/library/admin/api/file"
 	"github.com/nbvghost/dandelion/library/admin/api/goods"
+	"github.com/nbvghost/dandelion/library/admin/api/goods/specification"
 	"github.com/nbvghost/dandelion/library/admin/api/notify"
 	"github.com/nbvghost/dandelion/library/admin/api/order"
 	"github.com/nbvghost/dandelion/library/admin/api/order/shipping"
@@ -48,7 +49,6 @@ func Register(route constrain.IRoute) {
 	route.RegisterRoute("goods/attributes", &goods.Attributes{})
 	route.RegisterRoute("goods/attributes-group", &goods.AttributesGroup{})
 	route.RegisterRoute("goods/change-goods", &goods.ChangeGoods{})
-	route.RegisterRoute("goods/specification", &goods.Specification{})
 	route.RegisterRoute("goods/add-goods", &goods.AddGoods{})
 	route.RegisterRoute("goods/list-goods-type", &goods.ListGoodsType{})
 	route.RegisterRoute("goods/list-goods-type-child-id", &goods.ListGoodsTypeChildID{})
@@ -69,6 +69,8 @@ func Register(route constrain.IRoute) {
 	route.RegisterRoute("goods/del-goods", &goods.DelGoods{})
 	route.RegisterRoute("goods/sku-label", &goods.SkuLabel{})
 	route.RegisterRoute("goods/sku-label-data", &goods.SkuLabelData{})
+	route.RegisterRoute("goods/specification", &goods.Specification{})
+	route.RegisterRoute("goods/specification/list", &specification.List{})
 
 	route.RegisterRoute("order/list", &order.List{})
 	route.RegisterRoute("order/change", &order.Change{})
