@@ -67,7 +67,6 @@ type AssetCode struct {
 	GoodsID         dao.PrimaryKey `gorm:"column:GoodsID"`
 	SpecificationID dao.PrimaryKey `gorm:"column:SpecificationID"`
 	ProductionDate  time.Time      `gorm:"column:ProductionDate;Type:time"`
-	ValidDays       int            `gorm:"column:ValidDays"`
 	ExpirationDate  time.Time      `gorm:"column:ExpirationDate;Type:time"`
 }
 
