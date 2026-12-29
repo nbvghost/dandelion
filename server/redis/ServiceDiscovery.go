@@ -176,7 +176,7 @@ func (s *ServiceDiscoveryAdmin) RegisterRedis(config *config.RedisOptions) error
 
 func (s *ServiceDiscoveryAdmin) RegisterPostgresql(dsn string, serverName *config.MicroServer) error {
 	ctx := context.Background()
-	_, err := s.client.HSet(ctx, "postgresql", map[string]string{serverName.Name: dsn}).Result()
+	_, err := s.client.HSet(ctx, "postgresql", map[string]string{serverName.DBName: dsn}).Result()
 	if err != nil {
 		return err
 	}
