@@ -39,15 +39,15 @@ type Goods struct {
 	Pictures         sqltype.Array[string] `gorm:"column:Pictures;type:JSON"`            //json array
 	Params           string                `gorm:"column:Params;type:JSON;default:'[]'"` //json array
 	//ExpressTemplateID dao.PrimaryKey        `gorm:"column:ExpressTemplateID"`                  //
-	CountSale   uint           `gorm:"column:CountSale"`                          //销售量
-	CountView   uint           `gorm:"column:CountView"`                          //查看数量
-	OrderMinNum int            `gorm:"column:OrderMinNum"`                        //最小订购数量
-	Tags        pq.StringArray `gorm:"column:Tags;type:text[]"`                   //
-	IsRichText  bool           `gorm:"column:IsRichText;type:boolean"`            //指明Introduce字段是否使用rich text编辑
-	Source      string         `gorm:"column:Source"`                             //标记，数据来源
-	CAS         string         `gorm:"column:CAS"`                                //CAS
-	Brand       string         `gorm:"column:Brand"`                              //Brand
-	Language    GoodsLanguage  `gorm:"column:Language;serializer:json;type:json"` //其它语言信息
+	CountSale      uint           `gorm:"column:CountSale"`                          //销售量
+	CountView      uint           `gorm:"column:CountView"`                          //查看数量
+	OrderMinNum    int            `gorm:"column:OrderMinNum"`                        //最小订购数量
+	Tags           pq.StringArray `gorm:"column:Tags;type:text[]"`                   //
+	IsRichText     bool           `gorm:"column:IsRichText;type:boolean"`            //指明Introduce字段是否使用rich text编辑
+	Source         string         `gorm:"column:Source"`                             //标记，数据来源
+	GHSHazardClass pq.StringArray `gorm:"column:GHSHazardClass;type:text[]"`         //CAS
+	Brand          string         `gorm:"column:Brand"`                              //Brand
+	Language       GoodsLanguage  `gorm:"column:Language;serializer:json;type:json"` //其它语言信息
 }
 
 func (u *Goods) GetParams() any {
