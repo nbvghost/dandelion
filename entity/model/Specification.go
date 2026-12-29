@@ -1,6 +1,8 @@
 package model
 
 import (
+	"time"
+
 	"github.com/nbvghost/dandelion/entity/sqltype"
 	"github.com/nbvghost/dandelion/library/dao"
 	"github.com/shopspring/decimal"
@@ -64,6 +66,9 @@ type AssetCode struct {
 	LocationID      dao.PrimaryKey `gorm:"column:LocationID"`
 	GoodsID         dao.PrimaryKey `gorm:"column:GoodsID"`
 	SpecificationID dao.PrimaryKey `gorm:"column:SpecificationID"`
+	ProductionDate  time.Time      `gorm:"column:ProductionDate;Type:time"`
+	ValidDays       int            `gorm:"column:ValidDays"`
+	ExpirationDate  time.Time      `gorm:"column:ExpirationDate;Type:time"`
 }
 
 func (AssetCode) TableName() string {
