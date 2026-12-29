@@ -66,8 +66,8 @@ type AssetCode struct {
 	LocationID      dao.PrimaryKey `gorm:"column:LocationID"`
 	GoodsID         dao.PrimaryKey `gorm:"column:GoodsID"`
 	SpecificationID dao.PrimaryKey `gorm:"column:SpecificationID"`
-	ProductionDate  time.Time      `gorm:"column:ProductionDate;Type:time"`
-	ExpirationDate  time.Time      `gorm:"column:ExpirationDate;Type:time"`
+	ProductAt       time.Time      `gorm:"column:ProductAt;Type:time"`
+	ExpiryAt        time.Time      `gorm:"column:ExpiryAt;Type:time"`
 }
 
 func (AssetCode) TableName() string {
