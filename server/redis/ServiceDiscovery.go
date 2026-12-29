@@ -153,7 +153,7 @@ func (s *ServiceDiscovery) ObtainRedis() (*config.RedisOptions, error) {
 
 func (s *ServiceDiscovery) ObtainPostgresql(serverName *config.MicroServer) (string, error) {
 	ctx := context.Background()
-	result, err := s.client.HGet(ctx, "postgresql", serverName.Name).Result()
+	result, err := s.client.HGet(ctx, "postgresql", serverName.DBName).Result()
 	if err != nil {
 		return "", err
 	}
