@@ -656,7 +656,7 @@ func (m *Catch1688Service) Catch(ctx context.Context, CatchContent, Mark string,
 	}
 	//goods.Mark = Mark
 	goods.OID = haveAdmin.OID
-	goods.ExpressTemplateID = express.ID
+	//goods.ExpressTemplateID = express.ID
 
 	docHtml, err := doc.Html()
 	log.Println(err)

@@ -305,14 +305,14 @@ func (m GoodsService) SaveGoods(ctx context.Context, tx *gorm.DB, OID dao.Primar
 		changeMap["Stock"] = goods.Stock
 	}
 
-	if goods.ExpressTemplateID == 0 {
-		/*expressTemplate := m.ExpressTemplateService.GetExpressTemplateByOID(OID)
-		if expressTemplate.IsZero() {
-			return nil, errors.New("请设置快递信息")
-		}
-		goods.ExpressTemplateID = expressTemplate.ID
-		changeMap["ExpressTemplateID"] = goods.ExpressTemplateID*/
+	//if goods.ExpressTemplateID == 0 {
+	/*expressTemplate := m.ExpressTemplateService.GetExpressTemplateByOID(OID)
+	if expressTemplate.IsZero() {
+		return nil, errors.New("请设置快递信息")
 	}
+	goods.ExpressTemplateID = expressTemplate.ID
+	changeMap["ExpressTemplateID"] = goods.ExpressTemplateID*/
+	//}
 	if len(changeMap) > 0 {
 		err := dao.UpdateByPrimaryKey(tx, &model.Goods{}, goods.ID, changeMap)
 		if err != nil {

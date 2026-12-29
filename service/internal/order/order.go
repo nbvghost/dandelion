@@ -1286,9 +1286,9 @@ func (m OrdersService) analyseOne(ctx context.Context, OID dao.PrimaryKey, addre
 		//ogss=append(ogss,ogs)
 
 		//计算快递费，重量要加上数量,先计算规格的重，再计算购买的重量
-		weight := value.Specification.Weight.Mul(decimal.NewFromInt(int64(value.Specification.Num))).Mul(decimal.NewFromUint64(uint64(value.Quantity))) //(value.Specification.Num * value.Specification.Weight) * uint(value.Quantity)
+		//weight := value.Specification.Weight.Mul(decimal.NewFromInt(int64(value.Specification.Num))).Mul(decimal.NewFromUint64(uint64(value.Quantity))) //(value.Specification.Num * value.Specification.Weight) * uint(value.Quantity)
 
-		if value.Goods.ExpressTemplateID == 0 {
+		/*if value.Goods.ExpressTemplateID == 0 {
 			//Error = errors.New("找不到快递模板")
 			//value.AddError(Error.Error())
 			return nil, errors.New("找不到快递模板")
@@ -1307,7 +1307,7 @@ func (m OrdersService) analyseOne(ctx context.Context, OID dao.PrimaryKey, addre
 				nmw.W = nmw.W + int(weight.IntPart())
 				expresstemplateMap[value.Goods.ExpressTemplateID] = nmw
 			}
-		}
+		}*/
 	}
 
 	//计算快满减
