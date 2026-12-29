@@ -5,14 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/nbvghost/dandelion/constrain"
-	"github.com/nbvghost/dandelion/library/environments"
-	"github.com/nbvghost/tool/object"
 	"log"
 	"reflect"
 	"regexp"
 	"sync"
 	"time"
+
+	"github.com/go-redis/redis/v8"
+	"github.com/nbvghost/dandelion/constrain"
+	"github.com/nbvghost/dandelion/library/environments"
+	"github.com/nbvghost/tool/object"
 )
 
 type local struct {
@@ -241,7 +243,9 @@ func (l *local) SetRem(ctx context.Context, key string, members ...any) (int64, 
 	}
 	return int64(len(vs)), nil
 }
-
+func (m *local) GetClient() redis.Cmdable {
+	return nil
+}
 func (l *local) SetIsMember(ctx context.Context, key string, member any) (bool, error) {
 	value, ok := l.data.Load(key)
 	if !ok {

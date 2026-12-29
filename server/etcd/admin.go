@@ -4,14 +4,20 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/nbvghost/dandelion/config"
-	"github.com/nbvghost/dandelion/constrain"
 	"log"
 	"sync"
+
+	"github.com/nbvghost/dandelion/config"
+	"github.com/nbvghost/dandelion/constrain"
 )
 
 type adminServer struct {
 	server *server
+}
+
+func (m *adminServer) RegisterDomains(domainNames []constrain.DomainName) error {
+	//TODO implement me
+	panic("implement me")
 }
 
 func (m *adminServer) RegisterRedis(config *config.RedisOptions) error {
@@ -29,7 +35,7 @@ func (m *adminServer) RegisterRedis(config *config.RedisOptions) error {
 	}
 	return nil
 }
-func (m *adminServer) RegisterPostgresql(dsn string, serverName string) error {
+func (m *adminServer) RegisterPostgresql(dsn string, serverName *config.MicroServer) error {
 	var err error
 	client := m.server.getClient()
 	ctx := context.Background()

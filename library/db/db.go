@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/nbvghost/dandelion/config"
 	"github.com/nbvghost/dandelion/constrain"
 
 	"gorm.io/gorm"
@@ -26,7 +27,7 @@ func ConnectWithout(dsn string) error {
 	instance.pq = pq
 	return nil
 }
-func Connect(etcd constrain.IEtcd, dbName string) error {
+func Connect(etcd constrain.IEtcd, dbName *config.MicroServer) error {
 	var err error
 	var dsn string
 	if dsn, err = etcd.ObtainPostgresql(dbName); err != nil {

@@ -2,6 +2,7 @@ package etcd
 
 import (
 	"fmt"
+
 	"github.com/nbvghost/dandelion/config"
 	"github.com/nbvghost/dandelion/constrain"
 	"github.com/nbvghost/dandelion/library/environments"
@@ -40,7 +41,7 @@ func (m *DefaultEtcd) ObtainRedis() (*config.RedisOptions, error) {
 	}, nil
 }
 
-func (m *DefaultEtcd) ObtainPostgresql(serverName string) (string, error) {
+func (m *DefaultEtcd) ObtainPostgresql(serverName *config.MicroServer) (string, error) {
 	return environments.GetENV("POSTGRESQL", "host=172.19.32.72 user=postgres password=274455411 dbname=dandelion port=5432 sslmode=disable TimeZone=Asia/Shanghai"), nil
 }
 func NewDefaultEtcd() constrain.IEtcd {

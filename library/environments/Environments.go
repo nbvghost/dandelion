@@ -7,6 +7,8 @@ import (
 	_ "net/http/pprof"
 	"os"
 	"strings"
+
+	"github.com/nbvghost/tool/object"
 )
 
 var env environments
@@ -20,6 +22,11 @@ type environments struct {
 	etcdEndpoints []string
 	etcdUsername  string
 	etcdPassword  string
+
+	RedisAddr     string
+	RedisUsername string
+	RedisPassword string
+	RedisDB       int
 }
 
 func init() {
@@ -33,11 +40,21 @@ func init() {
 	env.etcdPassword = GetENV("ETCD_PASSWORD", "")
 	env.etcdAble = GetENV("ETCD_ABLE", "true") == "true"
 	env.redisAble = GetENV("REDIS_ABLE", "true") == "true"
+
+	env.RedisAddr = GetENV("REDIS_ADDR", "127.0.0.1:6379")
+	env.RedisUsername = GetENV("REDIS_USERNAME", "")
+	env.RedisPassword = GetENV("REDIS_PASSWORD", "")
+	env.RedisDB = object.ParseInt(GetENV("REDIS_DB", "0"))
 }
 func Print() {
 	log.Println("FLAG release", env.release)
 	log.Println("FLAG ip", env.listenIP)
 	log.Println("FLAG port", env.listenPort)
+
+	log.Println("FLAG REDIS_ADDR", env.RedisAddr)
+	log.Println("FLAG REDIS_USERNAME", env.RedisUsername)
+	log.Println("FLAG REDIS_PASSWORD", env.RedisPassword)
+	log.Println("FLAG REDIS_DB", env.RedisDB)
 }
 func IP() string {
 	return env.listenIP
@@ -63,6 +80,10 @@ func EtcdUsername() string {
 func EtcdPassword() string {
 	return env.etcdPassword
 }
+func GetRedisAddr() string     { return env.RedisAddr }
+func GetRedisUsername() string { return env.RedisUsername }
+func GetRedisPassword() string { return env.RedisPassword }
+func GetRedisDB() int          { return env.RedisDB }
 
 var envMap = map[string]string{}
 

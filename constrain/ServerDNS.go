@@ -5,6 +5,14 @@ import (
 )
 
 type ServerDNS struct {
+	DomainName  string
+	MicroServer *config.MicroServer //用于etcd服务发现
+}
+type SubDomain struct {
+	Sub         string
+	MicroServer *config.MicroServer
+}
+type DomainName struct {
 	DomainName string
-	LocalName  *config.MicroServer //用于etcd服务发现
+	Subs       []SubDomain
 }

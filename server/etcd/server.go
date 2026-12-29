@@ -4,12 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/nbvghost/dandelion/library/environments"
 	"log"
 	"math/rand"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/nbvghost/dandelion/library/environments"
 
 	etcdResolver "go.etcd.io/etcd/client/v3/naming/resolver"
 	"google.golang.org/grpc/resolver"
@@ -32,7 +33,7 @@ type server struct {
 	//dnsServerToDomain map[string][]string
 	dnsServerToDomain *sync.Map
 	//dnsLocker         sync.RWMutex
-	domains           *sync.Map
+	domains *sync.Map
 	//serverMap         map[key.MicroServer][]serviceobject.ServerDesc
 	//serverLocker      sync.RWMutex
 }
@@ -95,13 +96,13 @@ func (m *server) parseDNS(dns []constrain.ServerDNS, check bool) error {
 			}
 		}
 		//m.dnsDomainToServer[v.DomainName] = v.LocalName
-		m.dnsDomainToServer.Store(v.DomainName, v.LocalName)
+		m.dnsDomainToServer.Store(v.DomainName, v.MicroServer)
 		//list := m.dnsServerToDomain[v.LocalName.Name]
 		var list []string
 		{
-			v,ok:= m.dnsServerToDomain.Load(v.LocalName.Name)
-			if ok{
-				list=v.([]string)
+			v, ok := m.dnsServerToDomain.Load(v.MicroServer.Name)
+			if ok {
+				list = v.([]string)
 			}
 		}
 		if check {
@@ -113,12 +114,12 @@ func (m *server) parseDNS(dns []constrain.ServerDNS, check bool) error {
 				}
 			}
 			if has {
-				return errors.Errorf("存在重复的value:%s的key:LocalName(%s)", v.DomainName, v.LocalName)
+				return errors.Errorf("存在重复的value:%s的key:LocalName(%s)", v.DomainName, v.MicroServer)
 			}
 		}
 		list = append(list, v.DomainName)
 		//m.dnsServerToDomain[v.LocalName.Name] = list
-		m.dnsServerToDomain.Store(v.LocalName.Name,list)
+		m.dnsServerToDomain.Store(v.MicroServer.Name, list)
 	}
 	return nil
 }
@@ -135,7 +136,7 @@ func (m *server) SelectOutsideServer(localName *config.MicroServer) (string, err
 	return list.([]string)[0], nil
 }
 func (m *server) CheckDomain(domainName string) error {
-	domainName=strings.Split(domainName,":")[0]
+	domainName = strings.Split(domainName, ":")[0]
 	_, domain := util.ParseDomain(domainName)
 	v, ok := m.domains.Load(domain)
 	if !ok {
@@ -318,17 +319,17 @@ func (m *server) watch() {
 	}
 */
 
-func (m *server) ObtainPostgresql(serverName string) (string, error) {
+func (m *server) ObtainPostgresql(serverName *config.MicroServer) (string, error) {
 	var err error
 	client := m.getClient()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
-	resp, err := client.Get(ctx, fmt.Sprintf("%s/%s", "postgresql", serverName))
+	resp, err := client.Get(ctx, fmt.Sprintf("%s/%s", "postgresql", serverName.Name))
 	if err != nil {
 		return "", err
 	}
 	if len(resp.Kvs) == 0 {
-		return "", errors.Errorf("没有到PostgreSQL数据库:%s", serverName)
+		return "", errors.Errorf("没有到PostgreSQL数据库:%s", serverName.Name)
 	}
 	return string(resp.Kvs[0].Value), err
 }

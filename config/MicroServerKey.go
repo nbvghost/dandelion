@@ -17,6 +17,7 @@ const (
 type MicroServer struct {
 	Name       string
 	ServerType ServerType
+	DBName     string
 }
 
 /*func ParseMicroServer(domainName string) *MicroServer {

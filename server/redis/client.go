@@ -16,9 +16,9 @@ import (
 
 type client struct {
 	sync.RWMutex
-	once   sync.Once
-	client *redis.Client
-	redis  *config.RedisOptions
+	once    sync.Once
+	client  *redis.Client
+	options *config.RedisOptions
 }
 
 func (m *client) TryLock(parentCtx context.Context, key string, wait ...time.Duration) (bool, func()) {
@@ -32,7 +32,7 @@ func (m *client) TryLock(parentCtx context.Context, key string, wait ...time.Dur
 
 	_ctx, ctxCancel := context.WithCancel(context.WithoutCancel(context.Background()))
 	cancel := func() {
-		if err := m.getClient().Del(context.Background(), key).Err(); err != nil {
+		if err := m.GetClient().Del(context.Background(), key).Err(); err != nil {
 			log.Println(err)
 		}
 		ctxCancel()
@@ -40,7 +40,7 @@ func (m *client) TryLock(parentCtx context.Context, key string, wait ...time.Dur
 	start := time.Now()
 
 	for time.Now().Sub(start) <= waitTime || waitTime == 0 {
-		ok := m.getClient().SetNX(_ctx, key, "lock", time.Minute)
+		ok := m.GetClient().SetNX(_ctx, key, "lock", time.Minute)
 		log.Println(fmt.Sprintf("redis lock:%v,%v,%v", ok.Val(), ok.Err(), ok))
 		if ok.Val() {
 			//获取锁成功
@@ -52,7 +52,7 @@ func (m *client) TryLock(parentCtx context.Context, key string, wait ...time.Dur
 					case <-_ctx.Done():
 						return
 					case <-t.C:
-						expireOK := m.getClient().Expire(_ctx, key, time.Minute)
+						expireOK := m.GetClient().Expire(_ctx, key, time.Minute)
 						if !expireOK.Val() {
 							log.Println("lock设置key过期时间失败")
 						}
@@ -71,40 +71,40 @@ func (m *client) TryLock(parentCtx context.Context, key string, wait ...time.Dur
 	return false, nil
 }
 func (m *client) Keys(ctx context.Context, key string) []string {
-	return m.getClient().Keys(ctx, key).Val()
+	return m.GetClient().Keys(ctx, key).Val()
 }
 func (m *client) Del(ctx context.Context, keys ...string) (int64, error) {
 
-	return m.getClient().Del(ctx, keys...).Result()
+	return m.GetClient().Del(ctx, keys...).Result()
 }
 func (m *client) Get(ctx context.Context, key string) (string, error) {
-	return m.getClient().Get(ctx, key).Result()
+	return m.GetClient().Get(ctx, key).Result()
 }
 func (m *client) GenerateUID(ctx context.Context, maxID int64) (uint64, error) {
 	key := NewUIDKey()
-	mUID := m.getClient().Get(ctx, key)
+	mUID := m.GetClient().Get(ctx, key)
 	v, _ := mUID.Uint64()
 	if v == 0 {
 		if maxID < 1000000 {
 			maxID = 1000001
 		}
 		var err error
-		_, err = m.getClient().IncrBy(ctx, key, maxID).Uint64()
+		_, err = m.GetClient().IncrBy(ctx, key, maxID).Uint64()
 		if err != nil {
 			return 0, err
 		}
 	}
-	v, err := m.getClient().Incr(ctx, key).Uint64()
+	v, err := m.GetClient().Incr(ctx, key).Uint64()
 	if err != nil {
 		return 0, err
 	}
 	return v, nil
 }
 func (m *client) GetEx(ctx context.Context, key string, expiration time.Duration) (string, error) {
-	return m.getClient().GetEx(ctx, key, expiration).Result()
+	return m.GetClient().GetEx(ctx, key, expiration).Result()
 }
 func (m *client) Incr(ctx context.Context, key string) (int64, error) {
-	return m.getClient().Incr(ctx, key).Result()
+	return m.GetClient().Incr(ctx, key).Result()
 }
 func (m *client) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
 	v := reflect.ValueOf(value)
@@ -115,25 +115,25 @@ func (m *client) Set(ctx context.Context, key string, value interface{}, expirat
 			if err != nil {
 				return err
 			}
-			return m.getClient().Set(ctx, key, string(marshal), expiration).Err()
+			return m.GetClient().Set(ctx, key, string(marshal), expiration).Err()
 		}
 	}
-	return m.getClient().Set(ctx, key, value, expiration).Err()
+	return m.GetClient().Set(ctx, key, value, expiration).Err()
 }
 func (m *client) Expire(ctx context.Context, key string, expiration time.Duration) error {
-	return m.getClient().Expire(ctx, key, expiration).Err()
+	return m.GetClient().Expire(ctx, key, expiration).Err()
 }
 func (m *client) HSet(ctx context.Context, key string, value map[string]any) error {
-	return m.getClient().HSet(ctx, key, value).Err()
+	return m.GetClient().HSet(ctx, key, value).Err()
 }
 func (m *client) HMGet(ctx context.Context, key string, fields ...string) ([]any, error) {
-	return m.getClient().HMGet(ctx, key, fields...).Result()
+	return m.GetClient().HMGet(ctx, key, fields...).Result()
 }
 func (m *client) Exists(ctx context.Context, keys ...string) (int64, error) {
-	return m.getClient().Exists(ctx, keys...).Result()
+	return m.GetClient().Exists(ctx, keys...).Result()
 }
 func (m *client) HGet(ctx context.Context, key, field string) (string, error) {
-	return m.getClient().HGet(ctx, key, field).Result()
+	return m.GetClient().HGet(ctx, key, field).Result()
 }
 
 /*func (m *client) ListPush(ctx context.Context, key string, values ...any) (int64, error) {
@@ -150,54 +150,30 @@ func (m *client) ListLRem(ctx context.Context, key string, value any) (int64, er
 }*/
 
 func (m *client) SetAdd(ctx context.Context, key string, members ...any) (int64, error) {
-	return m.getClient().SAdd(ctx, key, members...).Result()
+	return m.GetClient().SAdd(ctx, key, members...).Result()
 }
 func (m *client) SetCard(ctx context.Context, key string) (int64, error) {
-	return m.getClient().SCard(ctx, key).Result()
+	return m.GetClient().SCard(ctx, key).Result()
 }
 func (m *client) SetRem(ctx context.Context, key string, members ...any) (int64, error) {
-	return m.getClient().SRem(ctx, key, members...).Result()
+	return m.GetClient().SRem(ctx, key, members...).Result()
 }
 func (m *client) SetIsMember(ctx context.Context, key string, member any) (bool, error) {
-	return m.getClient().SIsMember(ctx, key, member).Result()
+	return m.GetClient().SIsMember(ctx, key, member).Result()
 }
 
-func (m *client) getClient() redis.Cmdable {
-	m.RLock()
-	defer m.RUnlock()
-	if m.client == nil {
-		var wg sync.WaitGroup
-		wg.Add(1)
-		m.once.Do(func() {
-			op := m.redis.ToOptions()
-			c := redis.NewClient(&op)
-			if r := c.Ping(context.TODO()); r.Err() != nil {
-				log.Fatalln(r.Err())
-			}
-			m.client = c
-			wg.Done()
-			/*go m.etcd.SyncConfig(context.TODO(), "redis", func(kvs []*clientv3.Event) {
-				m.Lock()
-				defer m.Unlock()
-
-				var addrList []string
-				for i := range kvs {
-					addrList = append(addrList, string(kvs[i].Kv.Value))
-				}
-				c := redis.NewClusterClient(&redis.ClusterOptions{Addrs: addrList})
-				if r := c.Ping(context.TODO()); r.Err() != nil {
-					log.Fatalln(r.Err())
-				}
-				m.client = c
-				wg.Done()
-			}, clientv3.WithPrefix())*/
-		})
-		wg.Wait()
-	}
+func (m *client) GetClient() redis.Cmdable {
 	return m.client
 }
-func NewClient(redis *config.RedisOptions) constrain.IRedis {
-	c := &client{redis: redis}
-	c.getClient()
-	return c
+func NewClient(options *config.RedisOptions) constrain.IRedis {
+	cl := &client{options: options}
+	cl.once.Do(func() {
+		op := cl.options.ToOptions()
+		c := redis.NewClient(&op)
+		if r := c.Ping(context.TODO()); r.Err() != nil {
+			log.Fatalln(r.Err())
+		}
+		cl.client = c
+	})
+	return cl
 }

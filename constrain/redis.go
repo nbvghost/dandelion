@@ -3,6 +3,8 @@ package constrain
 import (
 	"context"
 	"time"
+
+	"github.com/go-redis/redis/v8"
 )
 
 type IRedis interface {
@@ -24,4 +26,5 @@ type IRedis interface {
 	SetCard(ctx context.Context, key string) (int64, error)
 	SetRem(ctx context.Context, key string, members ...any) (int64, error)
 	SetIsMember(ctx context.Context, key string, member any) (bool, error)
+	GetClient() redis.Cmdable
 }
