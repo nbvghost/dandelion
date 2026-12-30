@@ -37,7 +37,7 @@ func (m *DetailRequest) Render(ctx constrain.IContext) (constrain.IViewResult, e
 
 	var err error
 	var goodsInfo *extends.GoodsMix
-	goodsInfo, err = service.Goods.Goods.GetGoods(ctx, db.GetDB(ctx), ctx, m.GoodsID)
+	goodsInfo, err = service.Goods.Goods.GetGoods(ctx, db.GetDB(ctx), m.GoodsID)
 	if err != nil {
 		return nil, err
 	}

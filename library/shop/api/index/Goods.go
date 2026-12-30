@@ -22,7 +22,7 @@ func (m *Goods) Handle(ctx constrain.IContext) (constrain.IResult, error) {
 	//ID := object.ParseUint(context.PathParams["ID"])
 	//user := context.Session.Attributes.Get(play.SessionUser).(*entity.User)
 
-	goodsInfo, err := service.Goods.Goods.GetGoods(ctx, Orm, ctx, dao.PrimaryKey(m.Get.ID))
+	goodsInfo, err := service.Goods.Goods.GetGoods(ctx, Orm, dao.PrimaryKey(m.Get.ID))
 
 	err = dao.UpdateByPrimaryKey(db.GetDB(ctx), entity.Goods, goodsInfo.Goods.ID, &model.Goods{CountView: goodsInfo.Goods.CountView + 1})
 	if err != nil {
