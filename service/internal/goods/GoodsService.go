@@ -388,7 +388,7 @@ func (m GoodsService) GetGoodsInfo(ctx context.Context, goods *model.Goods) (*ex
 	return &goodsInfo, nil
 }
 
-func (m GoodsService) GetGoods(ctx context.Context, DB *gorm.DB, context constrain.IContext, ID dao.PrimaryKey) (*extends.GoodsMix, error) {
+func (m GoodsService) GetGoods(ctx context.Context, DB *gorm.DB, ID dao.PrimaryKey) (*extends.GoodsMix, error) {
 	Orm := db.GetDB(ctx)
 	//var goods model.Goods
 	goods := dao.GetByPrimaryKey(Orm, &model.Goods{}, ID).(*model.Goods)
