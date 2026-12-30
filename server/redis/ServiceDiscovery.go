@@ -83,6 +83,9 @@ func (s *ServiceDiscovery) SelectInsideServer(appName *config.MicroServer) (stri
 	if err != nil {
 		return "", err
 	}
+	if len(keyList) == 0 {
+		return "", errors.New(fmt.Sprintf("没有可用的[%s]服务", appName.Name))
+	}
 	fullServerKey := keyList[key.Random.Intn(len(keyList))]
 
 	result, err := s.client.HGetAll(ctx, fullServerKey).Result()
