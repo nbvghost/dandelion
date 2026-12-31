@@ -55,21 +55,33 @@ func (s *ServiceDiscovery) Register(desc *config.MicroServerConfig) (*config.Mic
 
 	once.Do(func() {
 		go func() {
+			ticker := time.NewTicker(5 * time.Second)
+			defer ticker.Stop()
 			for {
-				exist, err := s.client.Exists(ctx, serverKey).Result()
+				// 1. 尝试直接续期；如果 Key 已存在，Expire 会返回 true，无需先 Exists 再 Expire
+				exist, err := s.client.Expire(ctx, serverKey, 10*time.Second).Result()
 				if err != nil {
-					log.Fatalln(err)
+					log.Printf("redis expire error: %v", err)
 				}
-				if exist == 1 { //存在
-					s.client.Expire(ctx, serverKey, time.Second*10)
-				} else {
-					_, err = s.client.HSet(ctx, serverKey, map[string]string{"Name": desc.MicroServer.Name, "ServerType": string(desc.MicroServer.ServerType), "IP": desc.IP, "Port": object.ParseString(desc.Port)}).Result()
-					if err != nil {
-						log.Fatalln(err)
+				if !exist {
+					pipe := s.client.TxPipeline()
+					pipe.HSet(ctx, serverKey, map[string]string{
+						"Name":       desc.MicroServer.Name,
+						"ServerType": string(desc.MicroServer.ServerType),
+						"IP":         desc.IP,
+						"Port":       object.ParseString(desc.Port),
+					})
+					pipe.Expire(ctx, serverKey, 10*time.Second)
+
+					if _, err := pipe.Exec(ctx); err != nil {
+						log.Printf("redis register pipeline error: %v", err)
 					}
-					s.client.Expire(ctx, serverKey, time.Second*10)
 				}
-				time.Sleep(time.Second * 5)
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+				}
 			}
 		}()
 	})
