@@ -67,6 +67,7 @@ func (s *ServiceDiscovery) Register(desc *config.MicroServerConfig) (*config.Mic
 					if err != nil {
 						log.Fatalln(err)
 					}
+					s.client.Expire(ctx, serverKey, time.Second*10)
 				}
 				time.Sleep(time.Second * 5)
 			}
