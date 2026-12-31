@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"sync"
 	"time"
@@ -31,7 +32,6 @@ var once sync.Once
 
 func (s *ServiceDiscovery) Register(desc *config.MicroServerConfig) (*config.MicroServerConfig, error) {
 	var err error
-
 	ctx := context.Background()
 	var ip = desc.IP
 	var port = desc.Port
@@ -51,22 +51,23 @@ func (s *ServiceDiscovery) Register(desc *config.MicroServerConfig) (*config.Mic
 	desc.IP = ip
 	desc.Port = port
 	desc.Addr = fmt.Sprintf("%s:%d", ip, port)
-
 	serverKey := fmt.Sprintf("%s:%s:%s:%d", "server", desc.MicroServer.Name, desc.IP, desc.Port)
 
-	_, err = s.client.HSet(ctx, serverKey, map[string]string{"Name": desc.MicroServer.Name, "ServerType": string(desc.MicroServer.ServerType), "IP": desc.IP, "Port": object.ParseString(desc.Port)}).Result()
-	if err != nil {
-		return nil, err
-	}
-
-	_, err = s.client.Expire(ctx, serverKey, time.Second*10).Result()
-	if err != nil {
-		return nil, err
-	}
 	once.Do(func() {
 		go func() {
 			for {
-				s.client.Expire(ctx, serverKey, time.Second*10)
+				exist, err := s.client.Exists(ctx, serverKey).Result()
+				if err != nil {
+					log.Fatalln(err)
+				}
+				if exist == 1 { //存在
+					s.client.Expire(ctx, serverKey, time.Second*10)
+				} else {
+					_, err = s.client.HSet(ctx, serverKey, map[string]string{"Name": desc.MicroServer.Name, "ServerType": string(desc.MicroServer.ServerType), "IP": desc.IP, "Port": object.ParseString(desc.Port)}).Result()
+					if err != nil {
+						log.Fatalln(err)
+					}
+				}
 				time.Sleep(time.Second * 5)
 			}
 		}()
