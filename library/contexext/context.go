@@ -130,8 +130,11 @@ func (m *HandlerContext) Destroy() {
 	})*/
 	m.syncCache.Flush()
 }
+
+var handlerContextCache = cache.New(5*time.Minute, 10*time.Minute)
+
 func New(parent context.Context, appName, uid string, route string, mapping constrain.IMappingCallback, etcd constrain.IEtcd, redis constrain.IRedis, token string, logger *zap.Logger, mode key.Mode) constrain.IContext {
-	x := &HandlerContext{parent: parent, uid: dao.NewFromString(uid), mapping: mapping, route: route, etcd: etcd, redis: redis, appName: appName, token: token, logger: logger, mode: mode, syncCache: cache.New(5*time.Minute, 10*time.Minute)}
+	x := &HandlerContext{parent: parent, uid: dao.NewFromString(uid), mapping: mapping, route: route, etcd: etcd, redis: redis, appName: appName, token: token, logger: logger, mode: mode, syncCache: handlerContextCache}
 	x.DB = db.GetDB(x)
 	return x
 }
@@ -178,9 +181,11 @@ func (m *ServiceContext) Done() <-chan struct{} {
 	return m.parent.Done()
 }
 
+var serviceContextCache = cache.New(5*time.Minute, 10*time.Minute)
+
 func NewServiceContext(parent context.Context, appName string, etcd constrain.IEtcd, redis constrain.IRedis, logger *zap.Logger) constrain.IServiceContext {
 
-	x := &ServiceContext{parent: parent, etcd: etcd, redis: redis, appName: appName, logger: logger, syncCache: cache.New(5*time.Minute, 10*time.Minute)}
+	x := &ServiceContext{parent: parent, etcd: etcd, redis: redis, appName: appName, logger: logger, syncCache: serviceContextCache}
 	x.db = db.GetDB(x)
 	return x
 }
