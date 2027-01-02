@@ -3,8 +3,6 @@ package constrain
 import (
 	"context"
 
-	"sync"
-
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
@@ -14,20 +12,19 @@ import (
 
 // 用于注入的回调方法
 type IMappingCallback interface {
-	Mapping(context IContext, handler interface{}) error
+	Mapping(context IContext, handler any) error
 	AddMapping(mapping IMapping) IMappingCallback
 	//todo 好像没有用
 	//ViewAfter(context IContext, r IViewResult) error
 }
 
-type IService interface {
-}
+type IService any
 type IServiceContext interface {
 	context.Context
 	Redis() IRedis
 	Etcd() IEtcd
 	Logger() *zap.Logger
-	SyncCache() *sync.Map
+	Cache() ICache
 	Destroy()
 	GetDB() *gorm.DB
 }
@@ -38,7 +35,7 @@ type IContext interface {
 	Route() string
 	Token() string
 	Mode() key.Mode
-	Mapping(v interface{})
+	Mapping(v any)
 	//DomainName() string
 	//SelectFileServer() string
 }

@@ -2,15 +2,16 @@ package goods
 
 import (
 	"fmt"
-	"github.com/nbvghost/dandelion/domain/cache"
+	"time"
+
+	"github.com/nbvghost/dandelion/domain/cachepinyin"
 	"github.com/nbvghost/dandelion/entity/model"
 	"github.com/nbvghost/dandelion/library/dao"
 	"gorm.io/gorm"
-	"time"
 )
 
 func (m GoodsTypeService) CreateGoodsTypeUri(orm *gorm.DB, OID dao.PrimaryKey, text string) string {
-	uri := cache.Cache.ChinesePinyinCache.AutoDetectUri(text)
+	uri := cachepinyin.PinyinCache.ChinesePinyinCache.AutoDetectUri(text)
 	var gt model.GoodsType
 	orm.Model(model.GoodsType{}).Where(map[string]interface{}{"OID": OID, "Uri": uri}).First(&gt)
 

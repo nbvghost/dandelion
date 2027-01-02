@@ -7,9 +7,9 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"sync"
 	"time"
 
+	"github.com/nbvghost/dandelion/domain/cache"
 	"github.com/nbvghost/dandelion/library/dao"
 	"github.com/nbvghost/dandelion/library/db"
 	"go.uber.org/zap"
@@ -29,9 +29,13 @@ type HandlerContext struct {
 	appName   string
 	route     string
 	token     string
-	syncCache *sync.Map
+	syncCache *cache.Cache
 	mapping   constrain.IMappingCallback
 	DB        *gorm.DB
+}
+
+func (m *HandlerContext) Cache() constrain.ICache {
+	return m.syncCache
 }
 
 func (m *HandlerContext) GetDB() *gorm.DB {
@@ -81,9 +85,6 @@ func (m *HandlerContext) Deadline() (deadline time.Time, ok bool) {
 func (m *HandlerContext) Done() <-chan struct{} {
 	return m.parent.Done()
 }
-func (m *HandlerContext) SyncCache() *sync.Map {
-	return m.syncCache
-}
 func (m *HandlerContext) Err() error {
 	return m.parent.Err()
 }
@@ -123,13 +124,14 @@ func (m *HandlerContext) Mode() key.Mode {
 	return m.mode
 }
 func (m *HandlerContext) Destroy() {
-	m.syncCache.Range(func(key, value any) bool {
+	/*m.syncCache.Range(func(key, value any) bool {
 		m.syncCache.Delete(key)
 		return true
-	})
+	})*/
+	m.syncCache.Flush()
 }
 func New(parent context.Context, appName, uid string, route string, mapping constrain.IMappingCallback, etcd constrain.IEtcd, redis constrain.IRedis, token string, logger *zap.Logger, mode key.Mode) constrain.IContext {
-	x := &HandlerContext{parent: parent, uid: dao.NewFromString(uid), mapping: mapping, route: route, etcd: etcd, redis: redis, appName: appName, token: token, logger: logger, mode: mode, syncCache: &sync.Map{}}
+	x := &HandlerContext{parent: parent, uid: dao.NewFromString(uid), mapping: mapping, route: route, etcd: etcd, redis: redis, appName: appName, token: token, logger: logger, mode: mode, syncCache: cache.New(5*time.Minute, 10*time.Minute)}
 	x.DB = db.GetDB(x)
 	return x
 }
@@ -140,8 +142,12 @@ type ServiceContext struct {
 	etcd      constrain.IEtcd
 	logger    *zap.Logger
 	appName   string
-	syncCache *sync.Map
+	syncCache *cache.Cache
 	db        *gorm.DB
+}
+
+func (m *ServiceContext) Cache() constrain.ICache {
+	return m.syncCache
 }
 
 func (m *ServiceContext) GetDB() *gorm.DB {
@@ -162,13 +168,8 @@ func (m *ServiceContext) Etcd() constrain.IEtcd { return m.etcd }
 
 func (m *ServiceContext) Logger() *zap.Logger { return m.logger }
 
-func (m *ServiceContext) SyncCache() *sync.Map { return m.syncCache }
-
 func (m *ServiceContext) Destroy() {
-	m.syncCache.Range(func(key, value any) bool {
-		m.syncCache.Delete(key)
-		return true
-	})
+	m.syncCache.Flush()
 }
 func (m *ServiceContext) Deadline() (deadline time.Time, ok bool) {
 	return m.parent.Deadline()
@@ -178,7 +179,8 @@ func (m *ServiceContext) Done() <-chan struct{} {
 }
 
 func NewServiceContext(parent context.Context, appName string, etcd constrain.IEtcd, redis constrain.IRedis, logger *zap.Logger) constrain.IServiceContext {
-	x := &ServiceContext{parent: parent, etcd: etcd, redis: redis, appName: appName, logger: logger, syncCache: &sync.Map{}}
+
+	x := &ServiceContext{parent: parent, etcd: etcd, redis: redis, appName: appName, logger: logger, syncCache: cache.New(5*time.Minute, 10*time.Minute)}
 	x.db = db.GetDB(x)
 	return x
 }

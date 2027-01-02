@@ -1,3 +1,3 @@
-package cache
+package cachepinyin
 
 type RedisCache struct{}

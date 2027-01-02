@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/nbvghost/dandelion/domain/cache"
+	"github.com/nbvghost/dandelion/domain/cachepinyin"
 
 	"log"
 	"strconv"
@@ -128,7 +128,7 @@ func (m ContentService) SaveContentSubType(ctx context.Context, OID dao.PrimaryK
 		return errors.Errorf("名字重复")
 	}
 
-	uri := cache.Cache.ChinesePinyinCache.AutoDetectUri(item.Name)
+	uri := cachepinyin.PinyinCache.ChinesePinyinCache.AutoDetectUri(item.Name)
 	g := repository.ContentSubTypeDao.GetContentSubTypeByUri(ctx, OID, item.ContentItemID, item.ID, uri)
 	if !g.IsZero() {
 		uri = fmt.Sprintf("%s-%d", uri, time.Now().Unix())
@@ -180,7 +180,7 @@ func (m ContentService) SaveContentItem(ctx context.Context, OID dao.PrimaryKey,
 
 	item.OID = OID
 
-	uri := cache.Cache.ChinesePinyinCache.AutoDetectUri(item.Name)
+	uri := cachepinyin.PinyinCache.ChinesePinyinCache.AutoDetectUri(item.Name)
 	g := repository.ContentItemDao.GetContentItemByUri(ctx, OID, item.ID, uri)
 	if !g.IsZero() {
 		uri = fmt.Sprintf("%s-%s", uri, time.Now().Format("20060102150405"))
@@ -569,7 +569,7 @@ func (m ContentService) SaveContent(ctx context.Context, OID dao.PrimaryKey, art
 
 	article.OID = OID
 	if len(g.Uri) == 0 {
-		uri := cache.Cache.ChinesePinyinCache.AutoDetectUri(article.Title)
+		uri := cachepinyin.PinyinCache.ChinesePinyinCache.AutoDetectUri(article.Title)
 		hasContent := repository.ContentDao.GetContentByUri(ctx, OID, uri)
 		if !hasContent.IsZero() && hasContent.ID != g.ID {
 			return errors.Errorf("添加失败,存在相同的标题")

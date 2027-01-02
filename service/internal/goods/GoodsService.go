@@ -11,7 +11,7 @@ import (
 
 	"github.com/lib/pq"
 	"github.com/nbvghost/dandelion/constrain"
-	"github.com/nbvghost/dandelion/domain/cache"
+	"github.com/nbvghost/dandelion/domain/cachepinyin"
 	"github.com/nbvghost/dandelion/domain/com"
 	"github.com/nbvghost/dandelion/entity/extends"
 	"github.com/nbvghost/dandelion/entity/model"
@@ -272,7 +272,7 @@ func (m GoodsService) SaveGoods(ctx context.Context, tx *gorm.DB, OID dao.Primar
 	changeMap := make(map[string]any)
 
 	{
-		uri := cache.Cache.ChinesePinyinCache.AutoDetectUri(goods.Title)
+		uri := cachepinyin.PinyinCache.ChinesePinyinCache.AutoDetectUri(goods.Title)
 		has := m.getGoodsByUri(ctx, OID, uri)
 		if has.IsZero() == false && has.ID != goods.ID {
 			uri = fmt.Sprintf("%s-%d", uri, time.Now().Unix())

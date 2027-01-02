@@ -9,7 +9,7 @@ import (
 	"net/http"
 
 	"github.com/nbvghost/dandelion/config"
-	"github.com/nbvghost/dandelion/domain/cache"
+	"github.com/nbvghost/dandelion/domain/cachepinyin"
 	"github.com/nbvghost/dandelion/library/db"
 	"golang.org/x/sync/errgroup"
 
@@ -241,14 +241,14 @@ $Goods$ LANGUAGE plpgsql;`
 		var cacheList []model.Pinyin
 		db.GetDB(context.Background()).Model(model.Pinyin{}).Find(&cacheList)
 		for _, v := range cacheList {
-			cache.Cache.ChinesePinyinCache.Pinyin[v.Word] = v.Pinyin
+			cachepinyin.PinyinCache.ChinesePinyinCache.Pinyin[v.Word] = v.Pinyin
 		}
 
 		var languageList []model.Language
 		db.GetDB(context.Background()).Model(model.Language{}).Where(`"Code"<>''`).Order(`"Name"`).Find(&languageList)
 		for index, v := range languageList {
-			cache.Cache.LanguageCache.ShowLanguage = append(cache.Cache.LanguageCache.ShowLanguage, languageList[index])
-			cache.Cache.LanguageCodeCache.LangCode[v.Code] = v.Name
+			cachepinyin.PinyinCache.LanguageCache.ShowLanguage = append(cachepinyin.PinyinCache.LanguageCache.ShowLanguage, languageList[index])
+			cachepinyin.PinyinCache.LanguageCodeCache.LangCode[v.Code] = v.Name
 		}
 		return nil
 	})
